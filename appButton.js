@@ -31,6 +31,26 @@ const HOP_TIME = 250;
 // Without a throttle one wheel flick skips past every window.
 const SCROLL_THROTTLE = 200 * GLib.TIME_SPAN_MILLISECOND;
 
+// Stacks the icon, indicator and badge, but takes its width from the icon
+// alone. The indicator stretches with focus and the badge comes and goes
+// with windows, and neither may move the neighbouring icons.
+const IconOverlay = GObject.registerClass(
+class AppBarIconOverlay extends St.Widget {
+    _init(icon) {
+        super._init({
+            layout_manager: new Clutter.BinLayout(),
+            x_expand: true,
+            y_expand: true,
+        });
+        this._sizeIcon = icon;
+        this.add_child(icon);
+    }
+
+    vfunc_get_preferred_width(forHeight) {
+        return this._sizeIcon.get_preferred_width(forHeight);
+    }
+});
+
 // One icon on the bar. `entry` comes from TaskbarModel.entries(). `context`
 // is shared by every button on a bar:
 //   model       the TaskbarModel
@@ -79,14 +99,6 @@ class AppBarAppButton extends St.Button {
         // neighbouring icons slide over instead of jumping.
         this.connect('notify::scale-x', () => this.queue_relayout());
 
-        // Stacked, so the indicator and badge never push the icon off centre.
-        const overlay = new St.Widget({
-            layout_manager: new Clutter.BinLayout(),
-            x_expand: true,
-            y_expand: true,
-        });
-        this.set_child(overlay);
-
         this._icon = new St.Bin({
             style_class: 'appbar-app-icon',
             x_align: Clutter.ActorAlign.CENTER,
@@ -95,7 +107,10 @@ class AppBarAppButton extends St.Button {
             y_expand: true,
             pivot_point: new Graphene.Point({x: 0.5, y: 0.5}),
         });
-        overlay.add_child(this._icon);
+
+        // Stacked, so the indicator and badge never push the icon off centre.
+        const overlay = new IconOverlay(this._icon);
+        this.set_child(overlay);
 
         // A new button is not mapped yet, so its pulse starts here.
         this._icon.connect('notify::mapped', () => {

@@ -80,6 +80,10 @@ export const Appearance = GObject.registerClass({
         this._indicatorBaseWidth = scale * (this._indicatorName === 'dot'
             ? height
             : Math.max(height, this._iconSize * BAR_FRACTION));
+
+        // No wider than the icon, which sets the button's width. The button
+        // squeezes anything wider down to it, so the stretch would stall.
+        this._indicatorMaxWidth = scale * this._iconSize;
     }
 
     // Changes whenever a setting does, so buttons can tell their style is stale.
@@ -117,7 +121,7 @@ export const Appearance = GObject.registerClass({
             width *= FOCUSED_STRETCH;
         if (windowCount > 1)
             width *= MULTIPLE_STRETCH;
-        return Math.round(width);
+        return Math.round(Math.min(width, this._indicatorMaxWidth));
     }
 
     destroy() {
