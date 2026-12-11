@@ -55,7 +55,7 @@ immediately.
 
 | Setting | Default |
 | --- | --- |
-| Layout | Top Panel, or Bottom Panel |
+| Layout | Top Panel (or Bottom Panel) |
 | Position in Top Panel | Left, after the workspace pill |
 | Bottom Panel Height | 48px (32 to 72) |
 | Icon Size | 20px (12 to 48) |
